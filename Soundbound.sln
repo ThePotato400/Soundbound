@@ -1,0 +1,19 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Soundbound", "Soundbound.csproj", "{2E37B6FB-8F98-4190-8AED-0A919180CFAC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+	Debug|Any CPU = Debug|Any CPU
+	ExportDebug|Any CPU = ExportDebug|Any CPU
+	ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2E37B6FB-8F98-4190-8AED-0A919180CFAC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2E37B6FB-8F98-4190-8AED-0A919180CFAC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2E37B6FB-8F98-4190-8AED-0A919180CFAC}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{2E37B6FB-8F98-4190-8AED-0A919180CFAC}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{2E37B6FB-8F98-4190-8AED-0A919180CFAC}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{2E37B6FB-8F98-4190-8AED-0A919180CFAC}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+	EndGlobalSection
+EndGlobal
