@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://c8cfho321r3pv"]
 
+[ext_resource type="Script" uid="uid://dll66q22axfup" path="res://Scripts/EchoController.cs" id="1_bo1nx"]
 [ext_resource type="PackedScene" uid="uid://bckwgybkbkfws" path="res://Scenes/player.tscn" id="1_jjgbg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ky6yr"]
@@ -31,6 +32,18 @@ tracks/0/keys = {
 "update": 0,
 "values": []
 }
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Echolight:energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="Animation_jjgbg"]
 resource_name = "echo_test"
@@ -47,6 +60,18 @@ tracks/0/keys = {
 "update": 0,
 "values": [0.05, 2.0]
 }
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Echolight:energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8999999, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 0.0]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_bo1nx"]
 _data = {
@@ -55,6 +80,7 @@ _data = {
 }
 
 [node name="Main" type="Node2D" unique_id=2001891924]
+script = ExtResource("1_bo1nx")
 
 [node name="Player" parent="." unique_id=394630900 instance=ExtResource("1_jjgbg")]
 position = Vector2(256, 256)
@@ -76,7 +102,7 @@ color = Color(0, 0, 0, 1)
 [node name="Echolight" type="PointLight2D" parent="." unique_id=1680795302]
 position = Vector2(256, 256)
 texture = SubResource("GradientTexture2D_jjgbg")
-texture_scale = 0.05
+texture_scale = 2.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2007977857]
 libraries/ = SubResource("AnimationLibrary_bo1nx")
