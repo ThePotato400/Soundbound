@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://by3vmfgqeqkd6" path="res://Scripts/Movement.cs" id="1_cvnsp"]
 [ext_resource type="Texture2D" uid="uid://dskpurj7hucbk" path="res://icon.svg" id="1_v0iea"]
 
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_cvnsp"]
+light_mode = 1
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_ky6yr"]
 radius = 16.0
 
@@ -10,6 +13,7 @@ radius = 16.0
 script = ExtResource("1_cvnsp")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1990717961]
+material = SubResource("CanvasItemMaterial_cvnsp")
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_v0iea")
 
