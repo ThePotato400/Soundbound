@@ -11,6 +11,8 @@ public partial class EchoController : Node2D
 
     private double _cooldownRemaining;
 
+    private const float FootstepHearingRange = 200.0f;
+
     public override void _Ready()
     {
         _players = GetNode<Node2D>("Players");
@@ -58,6 +60,24 @@ public partial class EchoController : Node2D
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ReceiveFootstep(Vector2 origin)
     {
+        string localPlayerName = Multiplayer.GetUniqueId().ToString();
+
+        Node2D localPlayer = _players.GetNodeOrNull<Node2D>(localPlayerName);
+
+        if (localPlayer == null)
+        {
+            return;
+        }
+
+        float distanceSquared = localPlayer.GlobalPosition.DistanceSquaredTo(origin);
+
+        float hearingRangeSquared = FootstepHearingRange * FootstepHearingRange;
+
+        if (distanceSquared > hearingRangeSquared)
+        {
+            return;
+        }
+
         CreatePulse(origin, 0.45f, 0.45, 0.15);
     }
 
