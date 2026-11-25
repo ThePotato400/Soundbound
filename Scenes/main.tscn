@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dll66q22axfup" path="res://Scripts/EchoController.cs" id="1_bo1nx"]
 [ext_resource type="PackedScene" uid="uid://bckwgybkbkfws" path="res://Scenes/player.tscn" id="1_jjgbg"]
+[ext_resource type="Script" uid="uid://bi4k7uacjtta3" path="res://Scripts/MultiplayerUI.cs" id="3_8gbba"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ky6yr"]
 size = Vector2(64, 240)
@@ -106,3 +107,28 @@ texture_scale = 2.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2007977857]
 libraries/ = SubResource("AnimationLibrary_bo1nx")
+
+[node name="MultiplayerUI" type="CanvasLayer" parent="." unique_id=228080475]
+script = ExtResource("3_8gbba")
+
+[node name="ConnectionPanel" type="VBoxContainer" parent="MultiplayerUI" unique_id=1906967081]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 260.0
+offset_bottom = 60.0
+
+[node name="AddressInput" type="LineEdit" parent="MultiplayerUI/ConnectionPanel" unique_id=495334836]
+layout_mode = 2
+text = "127.0.0.1"
+
+[node name="HostButton" type="Button" parent="MultiplayerUI/ConnectionPanel" unique_id=997837601]
+layout_mode = 2
+text = "Host"
+
+[node name="JoinButton" type="Button" parent="MultiplayerUI/ConnectionPanel" unique_id=638580918]
+layout_mode = 2
+text = "Join"
+
+[node name="StatusLabel" type="Label" parent="MultiplayerUI/ConnectionPanel" unique_id=1848127885]
+layout_mode = 2
+text = "Not connected"
