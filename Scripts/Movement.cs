@@ -5,9 +5,13 @@ public partial class Movement : CharacterBody2D
     [Export]
     public int Speed { get; set; } = 400;
 
+    [Export]
+    public int SneakSpeed { get; set; } = 140;
+
     private const float FootstepDistance = 40.0f;
 
     private float _distanceSinceFootstep;
+    private bool _isSneaking;
     private EchoController _echoController;
 
     public override void _Ready()
@@ -25,8 +29,13 @@ public partial class Movement : CharacterBody2D
 
     public void GetInput()
     {
+        _isSneaking = Input.IsActionPressed("sneak");
+
         Vector2 inputDirection = Input.GetVector("left", "right", "up", "down");
-        Velocity = inputDirection * Speed;
+
+        int currentSpeed = _isSneaking ? SneakSpeed : Speed;
+
+        Velocity = inputDirection * currentSpeed;
     }
 
     public override void _PhysicsProcess(double delta)
@@ -47,7 +56,7 @@ public partial class Movement : CharacterBody2D
         {
             _distanceSinceFootstep %= FootstepDistance;
 
-            _echoController.EmitFootstep(GlobalPosition);
+            _echoController.EmitFootstep(GlobalPosition, _isSneaking);
         }
     }
 }

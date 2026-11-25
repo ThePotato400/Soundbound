@@ -13,6 +13,8 @@ public partial class EchoController : Node2D
 
     private const float FootstepHearingRange = 200.0f;
 
+    private const float SneakHearingRange = 80.0f;
+
     public override void _Ready()
     {
         _players = GetNode<Node2D>("Players");
@@ -52,13 +54,13 @@ public partial class EchoController : Node2D
         CreatePulse(origin, 2.0f, EchoDuration, FadeDuration);
     }
 
-    public void EmitFootstep(Vector2 origin)
+    public void EmitFootstep(Vector2 origin, bool isSneaking)
     {
-        Rpc(MethodName.ReceiveFootstep, origin);
+        Rpc(MethodName.ReceiveFootstep, origin, isSneaking);
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void ReceiveFootstep(Vector2 origin)
+    private void ReceiveFootstep(Vector2 origin, bool isSneaking)
     {
         string localPlayerName = Multiplayer.GetUniqueId().ToString();
 
@@ -69,16 +71,18 @@ public partial class EchoController : Node2D
             return;
         }
 
+        float hearingRange = isSneaking ? SneakHearingRange : FootstepHearingRange;
+
         float distanceSquared = localPlayer.GlobalPosition.DistanceSquaredTo(origin);
 
-        float hearingRangeSquared = FootstepHearingRange * FootstepHearingRange;
-
-        if (distanceSquared > hearingRangeSquared)
+        if (distanceSquared > hearingRange * hearingRange)
         {
             return;
         }
 
-        CreatePulse(origin, 0.45f, 0.45, 0.15);
+        float pulseScale = isSneaking ? 0.25f : 0.45f;
+
+        CreatePulse(origin, pulseScale, 0.45, 0.15);
     }
 
     private void CreatePulse(
