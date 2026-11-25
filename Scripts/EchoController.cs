@@ -2,13 +2,13 @@ using Godot;
 
 public partial class EchoController : Node2D
 {
-    private Node2D _player;
+    private Node2D _players;
     private PointLight2D _echoLight;
     private AnimationPlayer _animationPlayer;
 
     public override void _Ready()
     {
-        _player = GetNode<Node2D>("Player");
+        _players = GetNode<Node2D>("Players");
         _echoLight = GetNode<PointLight2D>("Echolight");
         _animationPlayer = GetNode<AnimationPlayer>("AnimationPlayer");
 
@@ -18,15 +18,27 @@ public partial class EchoController : Node2D
 
     public override void _Process(double delta)
     {
-        if (Input.IsActionJustPressed("echo") && !_animationPlayer.IsPlaying())
+        if (!Input.IsActionJustPressed("echo") ||
+            _animationPlayer.IsPlaying())
         {
-            EmitEcho();
+            return;
         }
+
+        string localPlayerName = Multiplayer.GetUniqueId().ToString();
+
+        Node2D player = _players.GetNodeOrNull<Node2D>(localPlayerName);
+
+        if (player == null)
+        {
+            return;
+        }
+
+        EmitEcho(player.GlobalPosition);
     }
 
-    private void EmitEcho()
+    private void EmitEcho(Vector2 origin)
     {
-        _echoLight.GlobalPosition = _player.GlobalPosition;
+        _echoLight.GlobalPosition = origin;
 
         _animationPlayer.Stop();
         _animationPlayer.Play("echo_test");

@@ -13,6 +13,11 @@ public partial class Movement : CharacterBody2D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (!IsMultiplayerAuthority())
+        {
+            return;
+        }
+
         GetInput();
         MoveAndSlide();
     }

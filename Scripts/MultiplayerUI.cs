@@ -41,6 +41,8 @@ public partial class MultiplayerUI : CanvasLayer
 
         Multiplayer.MultiplayerPeer = peer;
 
+        GetNode<NetworkPlayers>("../MultiplayerSpawner").SpawnHost();
+
         SetButtonsDisabled(true);
         _statusLabel.Text = "Hosting. Waiting for player...";
     }
