@@ -5,8 +5,15 @@ public partial class Movement : CharacterBody2D
     [Export]
     public int Speed { get; set; } = 400;
 
+    private const float FootstepDistance = 40.0f;
+
+    private float _distanceSinceFootstep;
+    private EchoController _echoController;
+
     public override void _Ready()
     {
+        _echoController = GetNode<EchoController>("../..");
+
         Sprite2D sprite = GetNode<Sprite2D>("Sprite2D");
 
         var material = new CanvasItemMaterial();
@@ -31,5 +38,16 @@ public partial class Movement : CharacterBody2D
 
         GetInput();
         MoveAndSlide();
+
+        float distanceMoved = GetPositionDelta().Length();
+
+        _distanceSinceFootstep += distanceMoved;
+
+        if (_distanceSinceFootstep >= FootstepDistance)
+        {
+            _distanceSinceFootstep %= FootstepDistance;
+
+            _echoController.EmitFootstep(GlobalPosition);
+        }
     }
 }

@@ -47,6 +47,26 @@ public partial class EchoController : Node2D
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void EmitEcho(Vector2 origin)
     {
+        CreatePulse(origin, 2.0f, EchoDuration, FadeDuration);
+    }
+
+    public void EmitFootstep(Vector2 origin)
+    {
+        Rpc(MethodName.ReceiveFootstep, origin);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ReceiveFootstep(Vector2 origin)
+    {
+        CreatePulse(origin, 0.45f, 0.45, 0.15);
+    }
+
+    private void CreatePulse(
+        Vector2 origin,
+        float endScale,
+        double duration,
+        double fadeDuration)
+    {
         var pulse = (PointLight2D)_echoTemplate.Duplicate();
 
         pulse.TextureScale = 0.05f;
@@ -57,9 +77,9 @@ public partial class EchoController : Node2D
 
         Tween tween = pulse.CreateTween().SetParallel(true);
 
-        tween.TweenProperty(pulse, "texture_scale", 2.0f, EchoDuration);
+        tween.TweenProperty(pulse, "texture_scale", endScale, duration);
 
-        tween.TweenProperty(pulse, "energy", 0.0f, FadeDuration).SetDelay(EchoDuration - FadeDuration);
+        tween.TweenProperty(pulse, "energy", 0.0f, fadeDuration).SetDelay(duration - fadeDuration);
 
         tween.Chain().TweenCallback(Callable.From(pulse.QueueFree));
     }
