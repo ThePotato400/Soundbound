@@ -33,9 +33,10 @@ public partial class EchoController : Node2D
             return;
         }
 
-        EmitEcho(player.GlobalPosition);
+        Rpc(MethodName.EmitEcho, player.GlobalPosition);
     }
 
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void EmitEcho(Vector2 origin)
     {
         _echoLight.GlobalPosition = origin;
