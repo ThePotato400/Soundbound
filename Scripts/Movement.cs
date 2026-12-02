@@ -45,6 +45,12 @@ public partial class Movement : CharacterBody2D
             return;
         }
 
+        if (_echoController.RoundOver)
+        {
+            Velocity = Vector2.Zero;
+            return;
+        }
+
         GetInput();
         MoveAndSlide();
 
