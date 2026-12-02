@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 public partial class MapGenerator : Node2D
@@ -6,6 +7,11 @@ public partial class MapGenerator : Node2D
 
     private const float BorderThickness = 32.0f;
     private const float SpawnClearRadius = 140.0f;
+
+    private const float WallGap = 30.0f;
+    private const int MinWalls = 22;
+    private const int MaxWalls = 35;
+    private const int MaxAttempts = 600;
 
     private static readonly Vector2[] SpawnPoints =
     {
@@ -33,13 +39,17 @@ public partial class MapGenerator : Node2D
             new Vector2(ArenaSize.X, ArenaSize.Y / 2),
             new Vector2(BorderThickness, ArenaSize.Y));
 
+        float inset = BorderThickness / 2 + WallGap;
+
+        var inner = new Rect2(new Vector2(inset, inset), ArenaSize - new Vector2(inset * 2, inset * 2));
+
         var rng = new RandomNumberGenerator { Seed = (ulong)seed };
 
-        int target = rng.RandiRange(5, 8);
-        int placed = 0;
+        int target = rng.RandiRange(MinWalls, MaxWalls);
+        var placedRects = new List<Rect2>();
         int attempts = 0;
 
-        while (placed < target && attempts < 100)
+        while (placedRects.Count < target && attempts < MaxAttempts)
         {
             attempts++;
 
@@ -47,22 +57,43 @@ public partial class MapGenerator : Node2D
             int length = rng.RandiRange(100, 260);
             int thickness = rng.RandiRange(32, 56);
 
-            Vector2 size = vertical
-                ? new Vector2(thickness, length)
-                : new Vector2(length, thickness);
+            Vector2 size = vertical ? new Vector2(thickness, length) : new Vector2(length, thickness);
 
-            var position = new Vector2(
-                rng.RandiRange(120, (int)ArenaSize.X - 120),
-                rng.RandiRange(120, (int)ArenaSize.Y - 120));
+            var position = new Vector2(rng.RandiRange(0, (int)ArenaSize.X), rng.RandiRange(0, (int)ArenaSize.Y));
+
+            var rect = new Rect2(position - size / 2, size);
+
+            if (!inner.Encloses(rect))
+            {
+                continue;
+            }
 
             if (TouchesSpawn(position, size))
             {
                 continue;
             }
 
+            if (TouchesOtherWall(rect, placedRects))
+            {
+                continue;
+            }
+
+            placedRects.Add(rect);
             AddWall(position, size);
-            placed++;
         }
+    }
+
+    private bool TouchesOtherWall(Rect2 rect, List<Rect2> others)
+    {
+        foreach (Rect2 other in others)
+        {
+            if (other.Grow(WallGap).Intersects(rect))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private bool TouchesSpawn(Vector2 position, Vector2 size)
