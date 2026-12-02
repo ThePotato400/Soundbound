@@ -298,7 +298,7 @@ public partial class EchoController : Node2D
 
         if (localPlayer != null)
         {
-            localPlayer.GlobalPosition = Multiplayer.GetUniqueId() == 1 ? new Vector2(256, 256) : new Vector2(352, 256);
+            localPlayer.GlobalPosition = Spawns.ForPeer(Multiplayer.GetUniqueId());
 
             if (localPlayer is CharacterBody2D body)
             {

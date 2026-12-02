@@ -9,8 +9,8 @@ public partial class MapGenerator : Node2D
 
     private static readonly Vector2[] SpawnPoints =
     {
-        new(256, 256),
-        new(352, 256)
+        Spawns.Host,
+        Spawns.Client
     };
 
     public void Generate(int seed)

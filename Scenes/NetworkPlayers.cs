@@ -42,7 +42,7 @@ public partial class NetworkPlayers : MultiplayerSpawner
         player.Name = peerId.ToString();
         player.SetMultiplayerAuthority(peerId);
 
-        player.Position = peerId == 1 ? new Vector2(256, 256) : new Vector2(352, 256);
+        player.Position = Spawns.ForPeer(peerId);
 
         return player;
     }
