@@ -24,7 +24,13 @@ public partial class EchoController : Node2D
 
     private readonly Dictionary<long, ulong> _lastAttackTime = new();
 
-    public bool RoundOver { get; private set; }
+    public bool RoundOver { get; private set; } = true;
+
+    private const int WinsNeeded = 2;
+    private const double RoundEndDelay = 2.0;
+
+    private readonly Dictionary<long, int> _wins = new();
+    private bool _matchOver;
 
     public override void _Ready()
     {
@@ -35,6 +41,28 @@ public partial class EchoController : Node2D
         GetNode<AnimationPlayer>("AnimationPlayer").Stop();
 
         _echoTemplate.Energy = 0.0f;
+
+        Multiplayer.PeerConnected += OnPeerConnected;
+    }
+
+    public override void _ExitTree()
+    {
+        Multiplayer.PeerConnected -= OnPeerConnected;
+    }
+
+    private void OnPeerConnected(long id)
+    {
+        if (Multiplayer.IsServer())
+        {
+            StartMatchAfterDelay();
+        }
+    }
+
+    private async void StartMatchAfterDelay()
+    {
+        await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+
+        Rpc(MethodName.BeginRound, true);
     }
 
     public override void _Process(double delta)
@@ -176,8 +204,92 @@ public partial class EchoController : Node2D
     private void EndRound(long winnerId)
     {
         RoundOver = true;
+
+        _wins[winnerId] = _wins.GetValueOrDefault(winnerId) + 1;
+
         bool won = Multiplayer.GetUniqueId() == winnerId;
-        _statusLabel.Text = won ? "You won!" : "You lost!";
+
+        if (_wins[winnerId] >= WinsNeeded)
+        {
+            _matchOver = true;
+
+            _statusLabel.Text = (won ? "You won the match! " : "You lost the match. ") + GetScoreText();
+
+            return;
+        }
+
+        _statusLabel.Text = (won ? "You won the round! " : "You lost the round. ") + GetScoreText();
+
+        if (Multiplayer.IsServer())
+        {
+            StartNextRoundAfterDelay();
+        }
+    }
+
+    private string GetScoreText()
+    {
+        int mine = _wins.GetValueOrDefault(Multiplayer.GetUniqueId());
+        int theirs = 0;
+
+        foreach (var pair in _wins)
+        {
+            if (pair.Key != Multiplayer.GetUniqueId())
+            {
+                theirs += pair.Value;
+            }
+        }
+
+        return $"({mine} - {theirs})";
+    }
+
+    private async void StartNextRoundAfterDelay()
+    {
+        await ToSignal(GetTree().CreateTimer(RoundEndDelay), SceneTreeTimer.SignalName.Timeout);
+
+        Rpc(MethodName.BeginRound, false);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void BeginRound(bool newMatch)
+    {
+        RoundOver = true;
+        _matchOver = false;
+
+        if (newMatch)
+        {
+            _wins.Clear();
+        }
+
+        _lastAttackTime.Clear();
+        _cooldownRemaining = 0.0;
+        _attackCooldownRemaining = 0.0;
+
+        Node2D localPlayer = GetLocalPlayer();
+
+        if (localPlayer != null)
+        {
+            localPlayer.GlobalPosition = Multiplayer.GetUniqueId() == 1 ? new Vector2(256, 256) : new Vector2(352, 256);
+
+            if (localPlayer is CharacterBody2D body)
+            {
+                body.Velocity = Vector2.Zero;
+            }
+        }
+
+        RunCountdown();
+    }
+
+    private async void RunCountdown()
+    {
+        for (int i = 3; i > 0; i--)
+        {
+            _statusLabel.Text = i.ToString();
+
+            await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
+        }
+
+        _statusLabel.Text = "Go!";
+        RoundOver = false;
     }
 
     private void CreatePulse(
