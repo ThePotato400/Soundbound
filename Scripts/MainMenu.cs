@@ -1,0 +1,98 @@
+using Godot;
+
+public partial class MainMenu : Control
+{
+    private const string GameScene = "res://Scenes/main.tscn";
+
+    private LineEdit _addressInput;
+    private Label _messageLabel;
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        var center = new CenterContainer();
+        center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(center);
+
+        var box = new VBoxContainer
+        {
+            CustomMinimumSize = new Vector2(360, 0)
+        };
+        box.AddThemeConstantOverride("separation", 12);
+        center.AddChild(box);
+
+        var title = new Label
+        {
+            Text = "SOUNDBOUND",
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        title.AddThemeFontSizeOverride("font_size", 56);
+        box.AddChild(title);
+
+        box.AddChild(new Label
+        {
+            Text = "You cannot see. Listen.",
+            HorizontalAlignment = HorizontalAlignment.Center
+        });
+
+        _addressInput = new LineEdit
+        {
+            Text = MenuState.Address,
+            PlaceholderText = "Server address"
+        };
+        box.AddChild(_addressInput);
+
+        var hostButton = new Button { Text = "Host game" };
+        hostButton.Pressed += OnHostPressed;
+        box.AddChild(hostButton);
+
+        var joinButton = new Button { Text = "Join game" };
+        joinButton.Pressed += OnJoinPressed;
+        box.AddChild(joinButton);
+
+        var quitButton = new Button { Text = "Quit" };
+        quitButton.Pressed += OnQuitPressed;
+        box.AddChild(quitButton);
+
+        _messageLabel = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        box.AddChild(_messageLabel);
+
+        box.AddChild(new Label
+        {
+            Text = "WASD: move    Shift: sneak\n" + "Space: echo    F: attack\n" + "Esc: back to menu",
+            HorizontalAlignment = HorizontalAlignment.Center
+        });
+
+        hostButton.GrabFocus();
+    }
+
+    private void OnHostPressed()
+    {
+        MenuState.Pending = MenuState.Mode.Host;
+        GetTree().ChangeSceneToFile(GameScene);
+    }
+
+    private void OnJoinPressed()
+    {
+        string address = _addressInput.Text.Trim();
+
+        if (string.IsNullOrEmpty(address))
+        {
+            _messageLabel.Text = "Enter a server address.";
+            return;
+        }
+
+        MenuState.Address = address;
+        MenuState.Pending = MenuState.Mode.Join;
+        GetTree().ChangeSceneToFile(GameScene);
+    }
+
+    private void OnQuitPressed()
+    {
+        GetTree().Quit();
+    }
+}

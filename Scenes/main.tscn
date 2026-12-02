@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dll66q22axfup" path="res://Scripts/EchoController.cs" id="1_bo1nx"]
 [ext_resource type="Script" uid="uid://bi4k7uacjtta3" path="res://Scripts/MultiplayerUI.cs" id="3_8gbba"]
-[ext_resource type="Script" uid="uid://oofnw3risrla" path="res://Scenes/NetworkPlayers.cs" id="3_jjvhh"]
+[ext_resource type="Script" uid="uid://oofnw3risrla" path="res://Scripts/NetworkPlayers.cs" id="3_jjvhh"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ky6yr"]
 size = Vector2(64, 240)

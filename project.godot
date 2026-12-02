@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Soundbound"
-run/main_scene="uid://c8cfho321r3pv"
+run/main_scene="uid://s2shvrhs1fhs"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 config/icon="res://icon.svg"
 

@@ -25,6 +25,8 @@ public partial class MultiplayerUI : CanvasLayer
         Multiplayer.ConnectedToServer += OnConnectedToServer;
         Multiplayer.ConnectionFailed += OnConnectionFailed;
         Multiplayer.ServerDisconnected += OnServerDisconnected;
+
+        CallDeferred(MethodName.StartFromMenu);
     }
 
     private void OnHostPressed()
@@ -126,5 +128,47 @@ public partial class MultiplayerUI : CanvasLayer
         Multiplayer.ConnectedToServer -= OnConnectedToServer;
         Multiplayer.ConnectionFailed -= OnConnectionFailed;
         Multiplayer.ServerDisconnected -= OnServerDisconnected;
+    }
+
+    private void StartFromMenu()
+    {
+        if (MenuState.Pending == MenuState.Mode.None)
+        {
+            return;
+        }
+
+        MenuState.Mode mode = MenuState.Pending;
+        MenuState.Pending = MenuState.Mode.None;
+
+        _addressInput.Visible = false;
+        _hostButton.Visible = false;
+        _joinButton.Visible = false;
+
+        GetNode<VBoxContainer>("ConnectionPanel").AddChild(new Label { Text = "Esc: back to menu" });
+
+        if (mode == MenuState.Mode.Host)
+        {
+            OnHostPressed();
+        }
+        else
+        {
+            _addressInput.Text = MenuState.Address;
+            OnJoinPressed();
+        }
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event.IsActionPressed("ui_cancel"))
+        {
+            LeaveToMenu();
+        }
+    }
+
+    private void LeaveToMenu()
+    {
+        Multiplayer.MultiplayerPeer?.Close();
+
+        GetTree().ChangeSceneToFile("res://Scenes/main_menu.tscn");
     }
 }
