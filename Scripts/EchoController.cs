@@ -32,6 +32,8 @@ public partial class EchoController : Node2D
     private readonly Dictionary<long, int> _wins = new();
     private bool _matchOver;
 
+    private MapGenerator _map;
+
     public override void _Ready()
     {
         _players = GetNode<Node2D>("Players");
@@ -43,6 +45,11 @@ public partial class EchoController : Node2D
         _echoTemplate.Energy = 0.0f;
 
         Multiplayer.PeerConnected += OnPeerConnected;
+
+        GetNodeOrNull<Node>("Wall")?.QueueFree();
+
+        _map = new MapGenerator { Name = "Map" };
+        AddChild(_map);
     }
 
     public override void _ExitTree()
@@ -62,7 +69,7 @@ public partial class EchoController : Node2D
     {
         await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
 
-        Rpc(MethodName.BeginRound, true);
+        Rpc(MethodName.BeginRound, true, GD.RandRange(0, int.MaxValue));
     }
 
     public override void _Process(double delta)
@@ -246,11 +253,11 @@ public partial class EchoController : Node2D
     {
         await ToSignal(GetTree().CreateTimer(RoundEndDelay), SceneTreeTimer.SignalName.Timeout);
 
-        Rpc(MethodName.BeginRound, false);
+        Rpc(MethodName.BeginRound, false, GD.RandRange(0, int.MaxValue));
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void BeginRound(bool newMatch)
+    private void BeginRound(bool newMatch, int seed)
     {
         RoundOver = true;
         _matchOver = false;
@@ -263,6 +270,8 @@ public partial class EchoController : Node2D
         _lastAttackTime.Clear();
         _cooldownRemaining = 0.0;
         _attackCooldownRemaining = 0.0;
+
+        _map.Generate(seed);
 
         Node2D localPlayer = GetLocalPlayer();
 
