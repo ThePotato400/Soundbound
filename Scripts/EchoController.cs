@@ -45,6 +45,8 @@ public partial class EchoController : Node2D
         _echoTemplate.Energy = 0.0f;
 
         Multiplayer.PeerConnected += OnPeerConnected;
+        Multiplayer.PeerDisconnected += OnPeerDisconnected;
+        Multiplayer.ServerDisconnected += OnServerDisconnected;
 
         GetNodeOrNull<Node>("Wall")?.QueueFree();
 
@@ -55,6 +57,18 @@ public partial class EchoController : Node2D
     public override void _ExitTree()
     {
         Multiplayer.PeerConnected -= OnPeerConnected;
+        Multiplayer.PeerDisconnected -= OnPeerDisconnected;
+        Multiplayer.ServerDisconnected -= OnServerDisconnected;
+    }
+
+    private void OnPeerDisconnected(long id)
+    {
+        RoundOver = true;
+    }
+
+    private void OnServerDisconnected()
+    {
+        RoundOver = true;
     }
 
     private void OnPeerConnected(long id)
@@ -104,6 +118,13 @@ public partial class EchoController : Node2D
 
     private Node2D GetLocalPlayer()
     {
+        MultiplayerPeer peer = Multiplayer.MultiplayerPeer;
+
+        if (peer == null || peer.GetConnectionStatus() != MultiplayerPeer.ConnectionStatus.Connected)
+        {
+            return null;
+        }
+
         string localPlayerName = Multiplayer.GetUniqueId().ToString();
         return _players.GetNodeOrNull<Node2D>(localPlayerName);
     }
