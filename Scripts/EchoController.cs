@@ -455,7 +455,7 @@ public partial class EchoController : Node2D
     {
         Multiplayer.MultiplayerPeer?.Close();
 
-        GetTree().ChangeSceneToFile("res://Scenes/main_menu.tscn");
+        GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
     }
 
     public override void _Input(InputEvent @event)
