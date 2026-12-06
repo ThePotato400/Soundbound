@@ -157,18 +157,10 @@ public partial class MultiplayerUI : CanvasLayer
         }
     }
 
-    public override void _UnhandledInput(InputEvent @event)
-    {
-        if (@event.IsActionPressed("ui_cancel"))
-        {
-            LeaveToMenu();
-        }
-    }
-
     private void LeaveToMenu()
     {
         Multiplayer.MultiplayerPeer?.Close();
 
-        GetTree().ChangeSceneToFile("res://Scenes/main_menu.tscn");
+        GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
     }
 }

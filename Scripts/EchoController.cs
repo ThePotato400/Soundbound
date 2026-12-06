@@ -36,6 +36,10 @@ public partial class EchoController : Node2D
 
     private int _matchId;
 
+    private CanvasLayer _endLayer;
+    private Label _endLabel;
+    private Button _rematchButton;
+
     public override void _Ready()
     {
         _players = GetNode<Node2D>("Players");
@@ -54,6 +58,8 @@ public partial class EchoController : Node2D
 
         _map = new MapGenerator { Name = "Map" };
         AddChild(_map);
+
+        BuildEndScreen();
     }
 
     public override void _ExitTree()
@@ -66,11 +72,13 @@ public partial class EchoController : Node2D
     private void OnPeerDisconnected(long id)
     {
         RoundOver = true;
+        ShowEndScreen("Opponent left", false);
     }
 
     private void OnServerDisconnected()
     {
         RoundOver = true;
+        ShowEndScreen("Opponent left", false);
     }
 
     private void OnPeerConnected(long id)
@@ -245,7 +253,11 @@ public partial class EchoController : Node2D
 
             RecordMatchResult(winnerId);
 
-            _statusLabel.Text = (won ? "You won the match! " : "You lost the match. ") + GetScoreText();
+            string title = won ? "You won the match!" : "You lost the match.";
+
+            _statusLabel.Text = title + " " + GetScoreText();
+
+            ShowEndScreen(title + "\n" + GetScoreText(), true);
 
             return;
         }
@@ -311,6 +323,7 @@ public partial class EchoController : Node2D
     {
         RoundOver = true;
         _matchOver = false;
+        _endLayer.Visible = false;
 
         if (newMatch)
         {
@@ -373,5 +386,83 @@ public partial class EchoController : Node2D
         tween.TweenProperty(pulse, "energy", 0.0f, fadeDuration).SetDelay(duration - fadeDuration);
 
         tween.Chain().TweenCallback(Callable.From(pulse.QueueFree));
+    }
+
+    private void BuildEndScreen()
+    {
+        _endLayer = new CanvasLayer { Layer = 10, Visible = false };
+
+        var center = new CenterContainer();
+        _endLayer.AddChild(center);
+
+        var box = new VBoxContainer
+        {
+            CustomMinimumSize = new Vector2(320, 0)
+        };
+        box.AddThemeConstantOverride("separation", 12);
+        center.AddChild(box);
+
+        _endLabel = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        _endLabel.AddThemeFontSizeOverride("font_size", 36);
+        box.AddChild(_endLabel);
+
+        _rematchButton = new Button { Text = "Rematch" };
+        _rematchButton.Pressed += OnRematchPressed;
+        box.AddChild(_rematchButton);
+
+        var menuButton = new Button { Text = "Main menu" };
+        menuButton.Pressed += LeaveToMenu;
+        box.AddChild(menuButton);
+
+        AddChild(_endLayer);
+        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+    }
+
+    private void ShowEndScreen(string text, bool allowRematch)
+    {
+        _endLabel.Text = text;
+        _rematchButton.Visible = allowRematch;
+        _rematchButton.Disabled = false;
+        _endLayer.Visible = true;
+
+        if (allowRematch)
+        {
+            _rematchButton.GrabFocus();
+        }
+    }
+
+    private void OnRematchPressed()
+    {
+        _rematchButton.Disabled = true;
+        RpcId(1, MethodName.RequestRematch);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RequestRematch()
+    {
+        if (!Multiplayer.IsServer() || !_matchOver)
+        {
+            return;
+        }
+
+        Rpc(MethodName.BeginRound, true, GD.RandRange(0, int.MaxValue));
+    }
+
+    private void LeaveToMenu()
+    {
+        Multiplayer.MultiplayerPeer?.Close();
+
+        GetTree().ChangeSceneToFile("res://Scenes/main_menu.tscn");
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape)
+        {
+            LeaveToMenu();
+        }
     }
 }
