@@ -1,0 +1,115 @@
+using System.Collections.Generic;
+using Godot;
+using GDDictionary = Godot.Collections.Dictionary;
+
+public static class Leaderboard
+{
+    private const string FilePath = "user://leaderboard.json";
+
+    public static void RecordMatch(int matchId, string winner, string loser)
+    {
+        GDDictionary root = Load();
+
+        if (root["last_match"].AsInt32() == matchId)
+        {
+            return;
+        }
+
+        GDDictionary players = root["players"].AsGodotDictionary();
+
+        Bump(players, winner, "wins");
+        Bump(players, loser, "losses");
+
+        root["players"] = players;
+        root["last_match"] = matchId;
+
+        Save(root);
+    }
+
+    public static List<(string Name, int Wins, int Losses)> GetTop(int count)
+    {
+        var result = new List<(string Name, int Wins, int Losses)>();
+
+        GDDictionary players = Load()["players"].AsGodotDictionary();
+
+        foreach (var pair in players)
+        {
+            GDDictionary entry = pair.Value.AsGodotDictionary();
+
+            result.Add((
+                pair.Key.AsString(),
+                entry["wins"].AsInt32(),
+                entry["losses"].AsInt32()));
+        }
+
+        result.Sort((a, b) =>
+        {
+            int compare = b.Wins.CompareTo(a.Wins);
+            return compare != 0 ? compare : a.Losses.CompareTo(b.Losses);
+        });
+
+        if (result.Count > count)
+        {
+            result = result.GetRange(0, count);
+        }
+
+        return result;
+    }
+
+    private static void Bump(GDDictionary players, string name, string field)
+    {
+        GDDictionary entry = players.ContainsKey(name) ? players[name].AsGodotDictionary() : new GDDictionary { { "wins", 0 }, { "losses", 0 } };
+
+        entry[field] = entry[field].AsInt32() + 1;
+        players[name] = entry;
+    }
+
+    private static GDDictionary Load()
+    {
+        var root = new GDDictionary
+        {
+            { "players", new GDDictionary() },
+            { "last_match", -1 }
+        };
+
+        if (!FileAccess.FileExists(FilePath))
+        {
+            return root;
+        }
+
+        using FileAccess file = FileAccess.Open(FilePath, FileAccess.ModeFlags.Read);
+
+        if (file == null)
+        {
+            return root;
+        }
+
+        Variant parsed = Json.ParseString(file.GetAsText());
+
+        if (parsed.VariantType != Variant.Type.Dictionary)
+        {
+            return root;
+        }
+
+        GDDictionary loaded = parsed.AsGodotDictionary();
+
+        if (loaded.ContainsKey("players"))
+        {
+            root["players"] = loaded["players"];
+        }
+
+        if (loaded.ContainsKey("last_match"))
+        {
+            root["last_match"] = loaded["last_match"];
+        }
+
+        return root;
+    }
+
+    private static void Save(GDDictionary root)
+    {
+        using FileAccess file = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);
+
+        file?.StoreString(Json.Stringify(root));
+    }
+}

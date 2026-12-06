@@ -34,6 +34,8 @@ public partial class EchoController : Node2D
 
     private MapGenerator _map;
 
+    private int _matchId;
+
     public override void _Ready()
     {
         _players = GetNode<Node2D>("Players");
@@ -241,6 +243,8 @@ public partial class EchoController : Node2D
         {
             _matchOver = true;
 
+            RecordMatchResult(winnerId);
+
             _statusLabel.Text = (won ? "You won the match! " : "You lost the match. ") + GetScoreText();
 
             return;
@@ -252,6 +256,31 @@ public partial class EchoController : Node2D
         {
             StartNextRoundAfterDelay();
         }
+    }
+
+    private void RecordMatchResult(long winnerId)
+    {
+        string winnerName = "Player";
+        string loserName = "Player";
+
+        foreach (Node child in _players.GetChildren())
+        {
+            if (child is not Movement player)
+            {
+                continue;
+            }
+
+            if (child.Name.ToString() == winnerId.ToString())
+            {
+                winnerName = player.PlayerName;
+            }
+            else
+            {
+                loserName = player.PlayerName;
+            }
+        }
+
+        Leaderboard.RecordMatch(_matchId, winnerName, loserName);
     }
 
     private string GetScoreText()
@@ -286,6 +315,7 @@ public partial class EchoController : Node2D
         if (newMatch)
         {
             _wins.Clear();
+            _matchId = seed;
         }
 
         _lastAttackTime.Clear();

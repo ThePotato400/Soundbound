@@ -8,6 +8,7 @@ public partial class MainMenu : Control
     private Label _messageLabel;
     private LineEdit _nameInput;
     private ColorPickerButton _colorPicker;
+    private Label _leaderboardLabel;
 
     public override void _Ready()
     {
@@ -75,6 +76,17 @@ public partial class MainMenu : Control
         joinButton.Pressed += OnJoinPressed;
         box.AddChild(joinButton);
 
+        var leaderboardButton = new Button { Text = "Leaderboard" };
+        leaderboardButton.Pressed += OnLeaderboardPressed;
+        box.AddChild(leaderboardButton);
+
+        _leaderboardLabel = new Label
+        {
+            Visible = false,
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        box.AddChild(_leaderboardLabel);
+
         var quitButton = new Button { Text = "Quit" };
         quitButton.Pressed += OnQuitPressed;
         box.AddChild(quitButton);
@@ -131,5 +143,34 @@ public partial class MainMenu : Control
         MenuState.PlayerName = string.IsNullOrEmpty(name) ? "Player" : name;
         MenuState.PlayerColor = MenuState.EnsureVisible(_colorPicker.Color);
         MenuState.Save();
+    }
+
+    private void OnLeaderboardPressed()
+    {
+        if (_leaderboardLabel.Visible)
+        {
+            _leaderboardLabel.Visible = false;
+            return;
+        }
+
+        var top = Leaderboard.GetTop(5);
+
+        if (top.Count == 0)
+        {
+            _leaderboardLabel.Text = "No matches played yet.";
+        }
+        else
+        {
+            string text = "Top players\n";
+
+            for (int i = 0; i < top.Count; i++)
+            {
+                text += $"{i + 1}. {top[i].Name}   " + $"{top[i].Wins}W - {top[i].Losses}L\n";
+            }
+
+            _leaderboardLabel.Text = text;
+        }
+
+        _leaderboardLabel.Visible = true;
     }
 }
