@@ -96,6 +96,8 @@ public partial class MainMenu : Control
 
     private void OnHostPressed()
     {
+        SaveProfile();
+
         MenuState.Pending = MenuState.Mode.Host;
         GetTree().ChangeSceneToFile(GameScene);
     }
@@ -109,6 +111,8 @@ public partial class MainMenu : Control
             _messageLabel.Text = "Enter a server address.";
             return;
         }
+
+        SaveProfile();
 
         MenuState.Address = address;
         MenuState.Pending = MenuState.Mode.Join;
