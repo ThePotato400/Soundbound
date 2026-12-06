@@ -292,6 +292,18 @@ public partial class EchoController : Node2D
             }
         }
 
+        if (winnerName == loserName)
+        {
+            if (winnerId != 1)
+            {
+                winnerName += " (2)";
+            }
+            else
+            {
+                loserName += " (2)";
+            }
+        }
+
         Leaderboard.RecordMatch(_matchId, winnerName, loserName);
     }
 
