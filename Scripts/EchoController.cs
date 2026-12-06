@@ -38,6 +38,7 @@ public partial class EchoController : Node2D
 
     private CanvasLayer _endLayer;
     private Label _endLabel;
+    private Label _boardLabel;
     private Button _rematchButton;
 
     private bool _leaving;
@@ -263,7 +264,11 @@ public partial class EchoController : Node2D
         {
             _matchOver = true;
 
-            RecordMatchResult(winnerId);
+            if (Multiplayer.IsServer())
+            {
+                RecordMatchResult(winnerId);
+                Rpc(MethodName.ReceiveLeaderboard, Leaderboard.ToJson());
+            }
 
             string title = won ? "You won the match!" : "You lost the match.";
 
@@ -348,6 +353,7 @@ public partial class EchoController : Node2D
         RoundOver = true;
         _matchOver = false;
         _endLayer.Visible = false;
+        _boardLabel.Text = "";
 
         if (newMatch)
         {
@@ -433,6 +439,12 @@ public partial class EchoController : Node2D
         _endLabel.AddThemeFontSizeOverride("font_size", 36);
         box.AddChild(_endLabel);
 
+        _boardLabel = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        box.AddChild(_boardLabel);
+
         _rematchButton = new Button { Text = "Rematch" };
         _rematchButton.Pressed += OnRematchPressed;
         box.AddChild(_rematchButton);
@@ -495,5 +507,16 @@ public partial class EchoController : Node2D
         {
             LeaveToMenu();
         }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void ReceiveLeaderboard(string json)
+    {
+        if (!Multiplayer.IsServer())
+        {
+            Leaderboard.SaveSnapshot(json);
+        }
+
+        _boardLabel.Text = Leaderboard.FormatTop(5);
     }
 }

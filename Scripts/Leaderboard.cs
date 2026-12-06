@@ -112,4 +112,47 @@ public static class Leaderboard
 
         file?.StoreString(Json.Stringify(root));
     }
+
+    public static string ToJson()
+    {
+        return Json.Stringify(Load());
+    }
+
+    public static void SaveSnapshot(string json)
+    {
+        Variant parsed = Json.ParseString(json);
+
+        if (parsed.VariantType != Variant.Type.Dictionary)
+        {
+            return;
+        }
+
+        GDDictionary loaded = parsed.AsGodotDictionary();
+
+        if (!loaded.ContainsKey("players") || !loaded.ContainsKey("last_match"))
+        {
+            return;
+        }
+
+        Save(loaded);
+    }
+
+    public static string FormatTop(int count)
+    {
+        var top = GetTop(count);
+
+        if (top.Count == 0)
+        {
+            return "No matches yet.";
+        }
+
+        string text = "Leaderboard\n";
+
+        for (int i = 0; i < top.Count; i++)
+        {
+            text += $"{i + 1}. {top[i].Name}   {top[i].Wins}W - {top[i].Losses}L\n";
+        }
+
+        return text.TrimEnd('\n');
+    }
 }
