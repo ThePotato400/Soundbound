@@ -6,6 +6,8 @@ public partial class MainMenu : Control
 
     private LineEdit _addressInput;
     private Label _messageLabel;
+    private LineEdit _nameInput;
+    private ColorPickerButton _colorPicker;
 
     public override void _Ready()
     {
@@ -35,6 +37,28 @@ public partial class MainMenu : Control
             Text = "You cannot see. Listen.",
             HorizontalAlignment = HorizontalAlignment.Center
         });
+
+        _nameInput = new LineEdit
+        {
+            Text = MenuState.PlayerName,
+            PlaceholderText = "Your name",
+            MaxLength = 12
+        };
+        box.AddChild(_nameInput);
+
+        var colorRow = new HBoxContainer();
+        colorRow.AddChild(new Label { Text = "Color" });
+
+        _colorPicker = new ColorPickerButton
+        {
+            Color = MenuState.PlayerColor,
+            EditAlpha = false,
+            CustomMinimumSize = new Vector2(0, 32),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill
+        };
+        colorRow.AddChild(_colorPicker);
+
+        box.AddChild(colorRow);
 
         _addressInput = new LineEdit
         {
@@ -94,5 +118,14 @@ public partial class MainMenu : Control
     private void OnQuitPressed()
     {
         GetTree().Quit();
+    }
+
+    private void SaveProfile()
+    {
+        string name = _nameInput.Text.Trim();
+
+        MenuState.PlayerName = string.IsNullOrEmpty(name) ? "Player" : name;
+        MenuState.PlayerColor = MenuState.EnsureVisible(_colorPicker.Color);
+        MenuState.Save();
     }
 }
