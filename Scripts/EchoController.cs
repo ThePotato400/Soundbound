@@ -40,6 +40,8 @@ public partial class EchoController : Node2D
     private Label _endLabel;
     private Button _rematchButton;
 
+    private bool _leaving;
+
     public override void _Ready()
     {
         _players = GetNode<Node2D>("Players");
@@ -71,12 +73,22 @@ public partial class EchoController : Node2D
 
     private void OnPeerDisconnected(long id)
     {
+        if (_leaving)
+        {
+            return;
+        }
+
         RoundOver = true;
         ShowEndScreen("Opponent left", false);
     }
 
     private void OnServerDisconnected()
     {
+        if (_leaving)
+        {
+            return;
+        }
+
         RoundOver = true;
         ShowEndScreen("Opponent left", false);
     }
@@ -465,7 +477,14 @@ public partial class EchoController : Node2D
 
     private void LeaveToMenu()
     {
-        Multiplayer.MultiplayerPeer?.Close();
+        if (_leaving)
+        {
+            return;
+        }
+
+        _leaving = true;
+
+        Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
 
         GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
     }
