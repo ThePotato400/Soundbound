@@ -1,5 +1,6 @@
 using Godot;
 
+// Moves the player and updates their name and visible color
 public partial class Movement : CharacterBody2D
 {
     [Export]
@@ -29,6 +30,7 @@ public partial class Movement : CharacterBody2D
     private string _appliedName;
     private Color _appliedColor;
 
+    // Finds required nodes and prepares the local or remote player display
     public override void _Ready()
     {
         _echoController = GetNode<EchoController>("../..");
@@ -68,6 +70,7 @@ public partial class Movement : CharacterBody2D
         UpdateLabelPosition();
     }
 
+    // Smooths remote player movement and keeps the name above the player
     public override void _Process(double delta)
     {
         if (!_isLocal)
@@ -90,6 +93,7 @@ public partial class Movement : CharacterBody2D
         UpdateLabelPosition();
     }
 
+    // Updates the name and color only when they change
     private void ApplyProfile()
     {
         if (PlayerName != _appliedName)
@@ -106,6 +110,7 @@ public partial class Movement : CharacterBody2D
         }
     }
 
+    // Places the name label above the correct player position
     private void UpdateLabelPosition()
     {
         Vector2 anchor = _isLocal ? GlobalPosition : _sprite.GlobalPosition;
@@ -113,6 +118,7 @@ public partial class Movement : CharacterBody2D
         _nameLabel.GlobalPosition = anchor + new Vector2(-60, -44);
     }
 
+    // Creates and caches a soft circle texture for the player sprite
     private static ImageTexture GetCircleTexture()
     {
         if (_circleTexture != null)
@@ -142,6 +148,7 @@ public partial class Movement : CharacterBody2D
         return _circleTexture;
     }
 
+    // Reads movement and sneak input, then sets the player velocity
     public void GetInput()
     {
         _isSneaking = Input.IsActionPressed("sneak");
@@ -153,6 +160,7 @@ public partial class Movement : CharacterBody2D
         Velocity = inputDirection * currentSpeed;
     }
 
+    // Moves this player's character and emits footsteps while walking
     public override void _PhysicsProcess(double delta)
     {
         if (!IsMultiplayerAuthority())

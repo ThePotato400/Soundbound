@@ -1,7 +1,9 @@
 using Godot;
 
+// Keeps the menu choices and player settings while scenes change
 public static class MenuState
 {
+    // Tracks what the player chose on the main menu
     public enum Mode
     {
         None,
@@ -14,18 +16,22 @@ public static class MenuState
     public static string PlayerName = "Player";
     public static Color PlayerColor = new Color(0.3f, 0.8f, 1.0f);
 
+    // Saves the profile on the user's local device
     private const string ProfilePath = "user://profile.cfg";
 
+    // Loads saved settings when the game starts
     static MenuState()
     {
         Load();
     }
 
+    // Makes sure the selected player color is bright enough to see
     public static Color EnsureVisible(Color color)
     {
         return Color.FromHsv(color.H, color.S, Mathf.Max(color.V, 0.55f));
     }
 
+    // Loads the saved player name and color
     public static void Load()
     {
         var config = new ConfigFile();
@@ -39,6 +45,7 @@ public static class MenuState
         PlayerColor = config.GetValue("profile", "color", PlayerColor).AsColor();
     }
 
+    // Saves the current player name and color
     public static void Save()
     {
         var config = new ConfigFile();

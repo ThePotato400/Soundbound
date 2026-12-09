@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using Godot;
 using GDDictionary = Godot.Collections.Dictionary;
 
+// Reads and updates the saved match leaderboard
 public static class Leaderboard
 {
     private const string FilePath = "user://leaderboard.json";
 
+    // Records one win and loss, but only once for each match
     public static void RecordMatch(int matchId, string winner, string loser)
     {
         GDDictionary root = Load();
@@ -26,6 +28,7 @@ public static class Leaderboard
         Save(root);
     }
 
+    // Gets the highest ranked players and limits the result
     public static List<(string Name, int Wins, int Losses)> GetTop(int count)
     {
         var result = new List<(string Name, int Wins, int Losses)>();
@@ -56,6 +59,7 @@ public static class Leaderboard
         return result;
     }
 
+    // Adds one win or loss to a player's saved stats
     private static void Bump(GDDictionary players, string name, string field)
     {
         GDDictionary entry = players.ContainsKey(name) ? players[name].AsGodotDictionary() : new GDDictionary { { "wins", 0 }, { "losses", 0 } };
@@ -64,6 +68,7 @@ public static class Leaderboard
         players[name] = entry;
     }
 
+    // Loads the leaderboard file or creates a default result
     private static GDDictionary Load()
     {
         var root = new GDDictionary
@@ -106,6 +111,7 @@ public static class Leaderboard
         return root;
     }
 
+    // Writes the leaderboard data to the local save file
     private static void Save(GDDictionary root)
     {
         using FileAccess file = FileAccess.Open(FilePath, FileAccess.ModeFlags.Write);
@@ -113,11 +119,13 @@ public static class Leaderboard
         file?.StoreString(Json.Stringify(root));
     }
 
+    // Converts the saved leaderboard to JSON for network sync
     public static string ToJson()
     {
         return Json.Stringify(Load());
     }
 
+    // Saves leaderboard data received from the server
     public static void SaveSnapshot(string json)
     {
         Variant parsed = Json.ParseString(json);
@@ -137,6 +145,7 @@ public static class Leaderboard
         Save(loaded);
     }
 
+    // Builds readable leaderboard text for the end screen
     public static string FormatTop(int count)
     {
         var top = GetTop(count);

@@ -1,5 +1,6 @@
 using Godot;
 
+// Handles hosting, joining, connection messages and leaving multiplayer
 public partial class MultiplayerUI : CanvasLayer
 {
     private const int Port = 7000;
@@ -10,6 +11,7 @@ public partial class MultiplayerUI : CanvasLayer
     private Button _joinButton;
     private Label _statusLabel;
 
+    // Finds UI controls and connects their events
     public override void _Ready()
     {
         _addressInput = GetNode<LineEdit>("ConnectionPanel/AddressInput");
@@ -29,6 +31,7 @@ public partial class MultiplayerUI : CanvasLayer
         CallDeferred(MethodName.StartFromMenu);
     }
 
+    // Starts a local game server
     private void OnHostPressed()
     {
         var peer = new ENetMultiplayerPeer();
@@ -49,6 +52,7 @@ public partial class MultiplayerUI : CanvasLayer
         _statusLabel.Text = "Hosting. Waiting for player...";
     }
 
+    // Connects to the entered server address
     private void OnJoinPressed()
     {
         string address = _addressInput.Text.Trim();
@@ -75,6 +79,7 @@ public partial class MultiplayerUI : CanvasLayer
         _statusLabel.Text = "Connecting...";
     }
 
+    // Shows a status message when another player connects
     private void OnPeerConnected(long id)
     {
         if (Multiplayer.IsServer())
@@ -83,6 +88,7 @@ public partial class MultiplayerUI : CanvasLayer
         }
     }
 
+    // Shows a status message when a connected player leaves
     private void OnPeerDisconnected(long id)
     {
         if (Multiplayer.IsServer())
@@ -91,22 +97,26 @@ public partial class MultiplayerUI : CanvasLayer
         }
     }
 
+    // Confirms a successful connection and shows the local ID
     private void OnConnectedToServer()
     {
         _statusLabel.Text =
             $"Connected! Your ID: {Multiplayer.GetUniqueId()}";
     }
 
+    // Returns the connection controls after a failed join
     private void OnConnectionFailed()
     {
         ResetConnection("Connection failed. Try again.");
     }
 
+    // Returns the connection controls after the server disconnects
     private void OnServerDisconnected()
     {
         ResetConnection("Server disconnected.");
     }
 
+    // Stops the network peer and restores the connection controls
     private void ResetConnection(string message)
     {
         Multiplayer.MultiplayerPeer = null;
@@ -114,6 +124,7 @@ public partial class MultiplayerUI : CanvasLayer
         _statusLabel.Text = message;
     }
 
+    // Enables or disables the connection controls
     private void SetButtonsDisabled(bool disabled)
     {
         _hostButton.Disabled = disabled;
@@ -121,6 +132,7 @@ public partial class MultiplayerUI : CanvasLayer
         _addressInput.Editable = !disabled;
     }
 
+    // Unregisters multiplayer events before this UI closes
     public override void _ExitTree()
     {
         Multiplayer.PeerConnected -= OnPeerConnected;
@@ -130,6 +142,7 @@ public partial class MultiplayerUI : CanvasLayer
         Multiplayer.ServerDisconnected -= OnServerDisconnected;
     }
 
+    // Applies the hosting or joining choice made on the main menu
     private void StartFromMenu()
     {
         if (MenuState.Pending == MenuState.Mode.None)
@@ -157,6 +170,7 @@ public partial class MultiplayerUI : CanvasLayer
         }
     }
 
+    // Closes the network connection and returns to the main menu
     private void LeaveToMenu()
     {
         Multiplayer.MultiplayerPeer?.Close();

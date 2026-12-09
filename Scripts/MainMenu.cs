@@ -1,5 +1,6 @@
 using Godot;
 
+// Builds the main menu and handles its buttons
 public partial class MainMenu : Control
 {
     private const string GameScene = "res://Scenes/main.tscn";
@@ -10,6 +11,7 @@ public partial class MainMenu : Control
     private ColorPickerButton _colorPicker;
     private Label _leaderboardLabel;
 
+    // Builds the menu controls and adds them to the screen
     public override void _Ready()
     {
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -35,7 +37,7 @@ public partial class MainMenu : Control
 
         box.AddChild(new Label
         {
-            Text = "You cannot see. Listen.",
+            Text = "You can't see you listen.",
             HorizontalAlignment = HorizontalAlignment.Center
         });
 
@@ -106,6 +108,7 @@ public partial class MainMenu : Control
         hostButton.GrabFocus();
     }
 
+    // Starts hosting a new game
     private void OnHostPressed()
     {
         SaveProfile();
@@ -114,6 +117,7 @@ public partial class MainMenu : Control
         GetTree().ChangeSceneToFile(GameScene);
     }
 
+    // Joins the server address entered by the player
     private void OnJoinPressed()
     {
         string address = _addressInput.Text.Trim();
@@ -131,11 +135,13 @@ public partial class MainMenu : Control
         GetTree().ChangeSceneToFile(GameScene);
     }
 
+    // Closes the game
     private void OnQuitPressed()
     {
         GetTree().Quit();
     }
 
+    // Updates and saves the player's profile settings
     private void SaveProfile()
     {
         string name = _nameInput.Text.Trim();
@@ -145,6 +151,7 @@ public partial class MainMenu : Control
         MenuState.Save();
     }
 
+    // Shows or hides the top five saved players
     private void OnLeaderboardPressed()
     {
         if (_leaderboardLabel.Visible)

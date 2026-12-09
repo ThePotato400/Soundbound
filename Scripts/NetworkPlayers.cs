@@ -1,10 +1,12 @@
 using Godot;
 
+// Creates and removes players for every peer in the multiplayer session
 public partial class NetworkPlayers : MultiplayerSpawner
 {
     private PackedScene _playerScene;
     private Node2D _players;
 
+    // Loads the player scene and connects multiplayer events
     public override void _Ready()
     {
         _playerScene = GD.Load<PackedScene>("res://Scenes/player.tscn");
@@ -17,6 +19,7 @@ public partial class NetworkPlayers : MultiplayerSpawner
         Multiplayer.PeerDisconnected += OnPeerDisconnected;
     }
 
+    // Spawns the host player when hosting starts
     public void SpawnHost()
     {
         if (Multiplayer.IsServer())
@@ -25,6 +28,7 @@ public partial class NetworkPlayers : MultiplayerSpawner
         }
     }
 
+    // Spawns a player when a new peer connects
     private void OnPeerConnected(long id)
     {
         if (Multiplayer.IsServer())
@@ -33,6 +37,7 @@ public partial class NetworkPlayers : MultiplayerSpawner
         }
     }
 
+    // Creates the player node and gives it the peer's identity and position
     private Node CreatePlayer(Variant data)
     {
         int peerId = data.AsInt32();
@@ -47,6 +52,7 @@ public partial class NetworkPlayers : MultiplayerSpawner
         return player;
     }
 
+    // Removes the disconnected peer's player node
     private void OnPeerDisconnected(long id)
     {
         if (!Multiplayer.IsServer())
@@ -58,6 +64,7 @@ public partial class NetworkPlayers : MultiplayerSpawner
         player?.QueueFree();
     }
 
+    // Unregisters multiplayer events before this node closes
     public override void _ExitTree()
     {
         Multiplayer.PeerConnected -= OnPeerConnected;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
+// Controls echo pulses, attacks, rounds, matches and the end screen
 public partial class EchoController : Node2D
 {
     private const double EchoDuration = 1.2;
@@ -43,6 +44,7 @@ public partial class EchoController : Node2D
 
     private bool _leaving;
 
+    // Finds game nodes and prepares multiplayer and map systems
     public override void _Ready()
     {
         _players = GetNode<Node2D>("Players");
@@ -65,6 +67,7 @@ public partial class EchoController : Node2D
         BuildEndScreen();
     }
 
+    // Unregisters multiplayer events before this controller closes
     public override void _ExitTree()
     {
         Multiplayer.PeerConnected -= OnPeerConnected;
@@ -72,6 +75,7 @@ public partial class EchoController : Node2D
         Multiplayer.ServerDisconnected -= OnServerDisconnected;
     }
 
+    // Ends the match when the opponent leaves
     private void OnPeerDisconnected(long id)
     {
         if (_leaving)
@@ -83,6 +87,7 @@ public partial class EchoController : Node2D
         ShowEndScreen("Opponent left", false);
     }
 
+    // Ends the match when the server connection is lost
     private void OnServerDisconnected()
     {
         if (_leaving)
@@ -94,6 +99,7 @@ public partial class EchoController : Node2D
         ShowEndScreen("Opponent left", false);
     }
 
+    // Starts match countdown handling after a peer connects
     private void OnPeerConnected(long id)
     {
         if (Multiplayer.IsServer())
@@ -102,6 +108,7 @@ public partial class EchoController : Node2D
         }
     }
 
+    // Waits briefly, then starts the first round for everyone
     private async void StartMatchAfterDelay()
     {
         await ToSignal(GetTree().CreateTimer(1.0), SceneTreeTimer.SignalName.Timeout);
@@ -109,6 +116,7 @@ public partial class EchoController : Node2D
         Rpc(MethodName.BeginRound, true, GD.RandRange(0, int.MaxValue));
     }
 
+    // Handles echo and attack input while a round is active
     public override void _Process(double delta)
     {
         if (RoundOver)
@@ -139,6 +147,7 @@ public partial class EchoController : Node2D
         }
     }
 
+    // Finds this player's node when the network connection is active
     private Node2D GetLocalPlayer()
     {
         MultiplayerPeer peer = Multiplayer.MultiplayerPeer;
@@ -152,6 +161,7 @@ public partial class EchoController : Node2D
         return _players.GetNodeOrNull<Node2D>(localPlayerName);
     }
 
+    // Checks whether a sound pulse is close enough for the local player to hear
     private bool IsInHearingRange(Vector2 origin, float range)
     {
         Node2D localPlayer = GetLocalPlayer();
@@ -164,17 +174,20 @@ public partial class EchoController : Node2D
         return localPlayer.GlobalPosition.DistanceSquaredTo(origin) <= range * range;
     }
 
+    // Shows a large echo pulse at the player's position
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void EmitEcho(Vector2 origin)
     {
         CreatePulse(origin, 2.0f, EchoDuration, FadeDuration);
     }
 
+    // Sends a footstep sound to every connected player
     public void EmitFootstep(Vector2 origin, bool isSneaking)
     {
         Rpc(MethodName.ReceiveFootstep, origin, isSneaking);
     }
 
+    // Shows a footstep pulse only if the local player is in hearing range
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ReceiveFootstep(Vector2 origin, bool isSneaking)
     {
@@ -190,6 +203,7 @@ public partial class EchoController : Node2D
         CreatePulse(origin, pulseScale, 0.45, 0.15);
     }
 
+    // Handles an attack on the server and checks nearby players
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ServerAttack()
     {
@@ -240,6 +254,7 @@ public partial class EchoController : Node2D
         }
     }
 
+    // Shows a strong sound pulse for a nearby attack
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ShowAttack(Vector2 origin)
     {
@@ -251,6 +266,7 @@ public partial class EchoController : Node2D
         CreatePulse(origin, 0.9f, 0.6, 0.2);
     }
 
+    // Records the round winner and decides whether the match continues
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void EndRound(long winnerId)
     {
@@ -287,6 +303,7 @@ public partial class EchoController : Node2D
         }
     }
 
+    // Finds both player names and saves the match result
     private void RecordMatchResult(long winnerId)
     {
         string winnerName = "Player";
@@ -324,6 +341,7 @@ public partial class EchoController : Node2D
         Leaderboard.RecordMatch(_matchId, winnerName, loserName);
     }
 
+    // Formats the current round wins for local and remote players
     private string GetScoreText()
     {
         int mine = _wins.GetValueOrDefault(Multiplayer.GetUniqueId());
@@ -340,6 +358,7 @@ public partial class EchoController : Node2D
         return $"({mine} - {theirs})";
     }
 
+    // Waits after a round, then starts the next round
     private async void StartNextRoundAfterDelay()
     {
         await ToSignal(GetTree().CreateTimer(RoundEndDelay), SceneTreeTimer.SignalName.Timeout);
@@ -347,6 +366,7 @@ public partial class EchoController : Node2D
         Rpc(MethodName.BeginRound, false, GD.RandRange(0, int.MaxValue));
     }
 
+    // Resets round state, regenerates the map, and runs the countdown
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void BeginRound(bool newMatch, int seed)
     {
@@ -382,6 +402,7 @@ public partial class EchoController : Node2D
         RunCountdown();
     }
 
+    // Counts down before each round becomes active
     private async void RunCountdown()
     {
         for (int i = 3; i > 0; i--)
@@ -395,6 +416,7 @@ public partial class EchoController : Node2D
         RoundOver = false;
     }
 
+    // Creates and animates one expanding echo or sound pulse
     private void CreatePulse(
         Vector2 origin,
         float endScale,
@@ -418,6 +440,7 @@ public partial class EchoController : Node2D
         tween.Chain().TweenCallback(Callable.From(pulse.QueueFree));
     }
 
+    // Builds the result window, rematch button and menu button
     private void BuildEndScreen()
     {
         _endLayer = new CanvasLayer { Layer = 10, Visible = false };
@@ -457,6 +480,7 @@ public partial class EchoController : Node2D
         center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
     }
 
+    // Shows the end screen and chooses whether rematching is allowed
     private void ShowEndScreen(string text, bool allowRematch)
     {
         _endLabel.Text = text;
@@ -470,12 +494,14 @@ public partial class EchoController : Node2D
         }
     }
 
+    // Requests a rematch from the server and disables repeat requests
     private void OnRematchPressed()
     {
         _rematchButton.Disabled = true;
         RpcId(1, MethodName.RequestRematch);
     }
 
+    // Lets the server start a new match after a rematch request
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RequestRematch()
     {
@@ -487,6 +513,7 @@ public partial class EchoController : Node2D
         Rpc(MethodName.BeginRound, true, GD.RandRange(0, int.MaxValue));
     }
 
+    // Leaves the match safely and opens the main menu
     private void LeaveToMenu()
     {
         if (_leaving)
@@ -501,6 +528,7 @@ public partial class EchoController : Node2D
         GetTree().ChangeSceneToFile("res://Scenes/MainMenu.tscn");
     }
 
+    // Handles the Escape key as a return to the main menu
     public override void _Input(InputEvent @event)
     {
         if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.Escape)
@@ -509,6 +537,7 @@ public partial class EchoController : Node2D
         }
     }
 
+    // Applies and displays the leaderboard sent by the server
     [Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void ReceiveLeaderboard(string json)
     {

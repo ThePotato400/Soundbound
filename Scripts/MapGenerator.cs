@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Godot;
 
+// Builds a random arena with border walls and safe spawn areas
 public partial class MapGenerator : Node2D
 {
     private static readonly Vector2 ArenaSize = new(1152, 648);
@@ -19,6 +20,7 @@ public partial class MapGenerator : Node2D
         Spawns.Client
     };
 
+    // Clears the old arena and creates walls from the given seed
     public void Generate(int seed)
     {
         foreach (Node child in GetChildren())
@@ -83,6 +85,7 @@ public partial class MapGenerator : Node2D
         }
     }
 
+    // Checks if a wall overlaps or is too close to another wall
     private bool TouchesOtherWall(Rect2 rect, List<Rect2> others)
     {
         foreach (Rect2 other in others)
@@ -96,6 +99,7 @@ public partial class MapGenerator : Node2D
         return false;
     }
 
+    // Keeps walls away from both player spawn positions
     private bool TouchesSpawn(Vector2 position, Vector2 size)
     {
         Vector2 half = size / 2;
@@ -115,6 +119,7 @@ public partial class MapGenerator : Node2D
         return false;
     }
 
+    // Creates one visible wall with collision and outline shapes
     private void AddWall(Vector2 position, Vector2 size)
     {
         var body = new StaticBody2D { Position = position };
